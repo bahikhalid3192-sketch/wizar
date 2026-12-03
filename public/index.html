@@ -3,220 +3,435 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wizar | دردشة مرئية</title>
+<title>WIZAR | Global Video Chat</title>
 <script src="/socket.io/socket.io.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090a10;color:#fff;font-family:Arial,sans-serif}
-header{text-align:center;padding:20px;color:#8b5cf6;font-size:28px;font-weight:bold}
-main{max-width:800px;margin:auto;padding:15px}
+header{display:flex;justify-content:space-between;align-items:center;max-width:860px;margin:auto;padding:18px 15px 5px}
+.brand{color:#8b5cf6;font-size:26px;font-weight:bold}
+.wallet{background:#171923;border:1px solid #303345;padding:8px 12px;border-radius:12px;font-size:14px;color:#fbbf24;font-weight:bold}
+main{max-width:860px;margin:auto;padding:12px 15px 30px}
 .box{background:#171923;border:1px solid #303345;border-radius:16px;padding:18px;margin-bottom:15px}
-label{display:block;margin:10px 0}
-input,select,button{width:100%;padding:13px;border-radius:10px;border:0;margin-top:7px}
-input,select{background:#252839;color:white}
-button{background:#7c3aed;color:white;font-weight:bold;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:650px){.grid2,.videos{grid-template-columns:1fr}}
+label{display:block;margin:8px 0;font-size:14px}
+input,select,button{width:100%;padding:12px;border-radius:10px;border:0;margin-top:6px;font-size:14px}
+input,select{background:#252839;color:#fff}
+button{background:#7c3aed;color:#fff;font-weight:bold;cursor:pointer}
+button:hover{opacity:.95}
 button.alt{background:#34384a}
+button.gold{background:#d97706}
 button.red{background:#dc2626}
-.videos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-video{width:100%;background:#000;border-radius:12px;min-height:170px}
-#status{text-align:center;padding:12px;color:#a78bfa}
-#messages{height:180px;overflow:auto;background:#10121b;padding:10px;border-radius:10px}
-.row{display:flex;gap:8px}
-.row button{flex:1}
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+video{width:100%;background:#000;border-radius:12px;min-height:190px;object-fit:cover}
+#status{text-align:center;padding:12px;color:#a78bfa;font-weight:bold}
+#messages{height:180px;overflow:auto;background:#10121b;padding:10px;border-radius:10px;margin-bottom:10px}
+.msg-item{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.04);word-break:break-word}
+.row{display:flex;gap:8px;margin-top:8px}
+.row button{flex:1;margin-top:0}
+.note{font-size:12px;color:#9ca3af;margin-top:10px;line-height:1.5}
 </style>
 </head>
 <body>
-<header>✨ WIZAR</header>
+<header>
+  <div class="brand">✨ WIZAR</div>
+  <div class="wallet" id="coinsBadge">🪙 100</div>
+</header>
+
 <main>
-<div class="box">
-<h3>🌍 دردشة مرئية فورية</h3>
-<label>الاسم
-<input id="name" placeholder="اسمك">
-</label>
-<label>جنسك
-<select id="gender">
-<option value="male">ذكر</option>
-<option value="female">أنثى</option>
-</select>
-<label>المنطقة
-<select id="region">
-<option value="ma">المغرب</option>
-<option value="mre">مغاربة العالم</option>
-<option value="mena">MENA</option>
-<option value="global">العالم</option>
-</select>
-<label>البحث عن
-<select id="fg">
-<option value="all">الجميع</option>
-<option value="male">ذكر</option>
-<option value="female">أنثى</option>
-</select>
-<label>فلتر المنطقة
-<select id="fr">
-<option value="global">العالم</option>
-<option value="ma">المغرب</option>
-<option value="mre">مغاربة العالم</option>
-</select>
-<button onclick="find()">🔍 ابحث عن شخص</button>
-<div id="status">جاهز للاتصال</div>
-</div>
+  <div class="box">
+    <div class="grid2">
+      <label id="lblLang">اللغة / Language
+        <select id="lang" onchange="applyLang()">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
+      </label>
+      <label id="lblName">الاسم
+        <input id="name" placeholder="اسمك">
+      </label>
+    </div>
 
-<div class="box videos">
-<div>
-<h4>أنت</h4>
-<video id="local" autoplay muted playsinline></video>
-</div>
-<div>
-<h4>الشريك</h4>
-<video id="remote" autoplay playsinline></video>
-</div>
-</div>
+    <div class="grid2">
+      <label id="lblGender">جنسك
+        <select id="gender">
+          <option value="male">ذكر</option>
+          <option value="female">أنثى</option>
+        </select>
+      </label>
+      <label id="lblRegion">المنطقة
+        <select id="region">
+          <option value="ma">المغرب</option>
+          <option value="mre">مغاربة العالم</option>
+          <option value="mena">MENA</option>
+          <option value="global">العالم</option>
+        </select>
+      </label>
+    </div>
 
-<div class="box">
-<div class="row">
-<button class="alt" onclick="skip()">⏭️ التالي</button>
-<button class="red" onclick="report()">🚨 بلاغ</button>
-</div>
-<div class="row">
-<button class="alt" onclick="gift('❤️','قلب')">❤️</button>
-<button class="alt" onclick="gift('🌹','وردة')">🌹</button>
-<button class="alt" onclick="gift('🔥','نار')">🔥</button>
-</div>
-</div>
+    <div class="grid2">
+      <label id="lblFg">البحث عن
+        <select id="fg">
+          <option value="all">الجميع</option>
+          <option value="male">ذكر</option>
+          <option value="female">أنثى</option>
+        </select>
+      </label>
+      <label id="lblFr">فلتر المنطقة
+        <select id="fr">
+          <option value="global">العالم</option>
+          <option value="ma">المغرب</option>
+          <option value="mre">مغاربة العالم</option>
+          <option value="mena">MENA</option>
+        </select>
+      </label>
+    </div>
 
-<div class="box">
-<h3>💬 الرسائل</h3>
-<div id="messages"></div>
-<div class="row">
-<input id="msg" placeholder="اكتب رسالة">
-<button onclick="send()" style="max-width:120px">إرسال</button>
-</div>
-</div>
+    <label id="lblFlang">فلتر اللغة
+      <select id="flang">
+        <option value="all">كل اللغات</option>
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+      </select>
+    </label>
+
+    <div class="row">
+      <button id="btnFind" onclick="find()">🔍 ابحث عن شخص</button>
+      <button class="gold" id="btnTopup" onclick="buyCoinsDemo()">➕ شحن 100 رصيد</button>
+    </div>
+    <div id="status">جاهز للاتصال</div>
+  </div>
+
+  <div class="box videos">
+    <div>
+      <h4 id="hLocal">أنت</h4>
+      <video id="local" autoplay muted playsinline></video>
+      <div class="row">
+        <button class="alt" id="btnMic" onclick="toggleMic()">🎤 كتم الصوت</button>
+        <button class="alt" id="btnCam" onclick="toggleCam()">📷 إيقاف الكاميرا</button>
+      </div>
+    </div>
+    <div>
+      <h4 id="hPartner">الشريك</h4>
+      <video id="remote" autoplay playsinline></video>
+      <div class="row">
+        <button class="alt" id="btnSkip" onclick="skip()">⏭️ التالي</button>
+        <button class="red" id="btnReport" onclick="report()">🚨 بلاغ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <strong id="hGifts">🎁 الهدايا (تكلفة كل هدية: 10 رصيد)</strong>
+    <div class="row">
+      <button class="alt" onclick="gift('❤️','Heart',10)">❤️ 10</button>
+      <button class="alt" onclick="gift('🌹','Rose',10)">🌹 10</button>
+      <button class="alt" onclick="gift('🔥','Fire',10)">🔥 10</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3 id="hChat">💬 الرسائل</h3>
+    <div id="messages"></div>
+    <div class="row">
+      <input id="msg" placeholder="اكتب رسالة">
+      <button id="btnSend" onclick="send()" style="max-width:130px;margin-top:6px">إرسال</button>
+    </div>
+    <div class="note" id="legalNote">
+      استخدام الدردشة المرئية يتطلب الالتزام بقواعد الاحترام والسلامة ومنع أي محتوى مسيء. شحن الرصيد هنا تجريبي إلى أن يتم ربط بوابة دفع رسمية.
+    </div>
+  </div>
 </main>
 
 <script>
-const socket=io();
-let pc=null,stream=null,partner=null;
-const $=id=>document.getElementById(id);
+const socket = io();
+let pc = null, stream = null, partner = null;
+let micEnabled = true, camEnabled = true;
+let coins = Number(localStorage.getItem('wizar_coins') || 100);
 
-function status(t){$('status').textContent=t}
-function add(t){
-$('messages').innerHTML+=
-'<div>'+t+'</div>';
-$('messages').scrollTop=$('messages').scrollHeight;
-}
+const $ = (id) => document.getElementById(id);
 
-async function media(){
-if(!stream){
-stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true});
-$('local').srcObject=stream;
-}
-}
-
-function find(){
-socket.emit('find_match',{
-name:$('name').value||'Wizar user',
-myGender:$('gender').value,
-myRegion:$('region').value,
-filterGender:$('fg').value,
-filterRegion:$('fr').value
-});
-status('🔍 كنقلبو على شخص...');
-}
-
-async function setup(initiator){
-await media();
-pc=new RTCPeerConnection({
-iceServers:[{urls:'stun:stun.l.google.com:19302'}]
-});
-stream.getTracks().forEach(t=>pc.addTrack(t,stream));
-pc.ontrack=e=>$('remote').srcObject=e.streams[0];
-pc.onicecandidate=e=>{
-if(e.candidate&&partner)
-socket.emit('webrtc_signal',{to:partner,signal:{candidate:e.candidate}});
+const I18N = {
+  ar: {
+    dir: 'rtl',
+    namePh: 'اسمك',
+    msgPh: 'اكتب رسالة',
+    find: '🔍 ابحث عن شخص',
+    topup: '➕ شحن 100 رصيد',
+    ready: 'جاهز للاتصال',
+    searching: '⏳ جاري البحث عن شريك...',
+    local: 'أنت',
+    partner: 'الشريك',
+    micOn: '🎤 كتم الصوت',
+    micOff: '🔇 تشغيل الصوت',
+    camOn: '📷 إيقاف الكاميرا',
+    camOff: '📸 تشغيل الكاميرا',
+    skip: '⏭️ التالي',
+    report: '🚨 بلاغ',
+    gifts: '🎁 الهدايا (تكلفة كل هدية: 10 رصيد)',
+    chat: '💬 الرسائل',
+    send: 'إرسال',
+    found: '✅ متصل مع ',
+    left: 'انقطع اتصال الشريك',
+    reported: 'تم إرسال البلاغ',
+    noCoins: 'رصيدك غير كافٍ لإرسال الهدية'
+  },
+  en: {
+    dir: 'ltr',
+    namePh: 'Your name',
+    msgPh: 'Type a message...',
+    find: '🔍 Find Match',
+    topup: '➕ +100 Coins',
+    ready: 'Ready to connect',
+    searching: '⏳ Searching for someone...',
+    local: 'You',
+    partner: 'Partner',
+    micOn: '🎤 Mute Mic',
+    micOff: '🔇 Unmute Mic',
+    camOn: '📷 Stop Cam',
+    camOff: '📸 Start Cam',
+    skip: '⏭️ Next',
+    report: '🚨 Report',
+    gifts: '🎁 Gifts (10 coins each)',
+    chat: '💬 Chat',
+    send: 'Send',
+    found: '✅ Connected with ',
+    left: 'Partner disconnected',
+    reported: 'Report submitted',
+    noCoins: 'Not enough coins to send gift'
+  },
+  fr: {
+    dir: 'ltr',
+    namePh: 'Votre nom',
+    msgPh: 'Écrire un message...',
+    find: '🔍 Trouver quelqu’un',
+    topup: '➕ +100 Crédits',
+    ready: 'Prêt à connecter',
+    searching: '⏳ Recherche en cours...',
+    local: 'Vous',
+    partner: 'Partenaire',
+    micOn: '🎤 Couper micro',
+    micOff: '🔇 Activer micro',
+    camOn: '📷 Couper caméra',
+    camOff: '📸 Activer caméra',
+    skip: '⏭️ Suivant',
+    report: '🚨 Signaler',
+    gifts: '🎁 Cadeaux (10 crédits)',
+    chat: '💬 Messages',
+    send: 'Envoyer',
+    found: '✅ Connecté avec ',
+    left: 'Le partenaire a quitté',
+    reported: 'Signalement envoyé',
+    noCoins: 'Crédit insuffisant pour envoyer un cadeau'
+  }
 };
-if(initiator){
-const offer=await pc.createOffer();
-await pc.setLocalDescription(offer);
-socket.emit('webrtc_signal',{to:partner,signal:{offer}});
-}
+
+function t() {
+  return I18N[$('lang').value] || I18N.ar;
 }
 
-socket.on('match_found',async d=>{
-partner=d.partnerId;
-status('✅ اتصال مع '+d.partnerName);
-add('تم العثور على شخص!');
-await setup(d.initiator);
+function updateCoins(val) {
+  coins = Math.max(0, val);
+  localStorage.setItem('wizar_coins', String(coins));
+  $('coinsBadge').textContent = '🪙 ' + coins;
+}
+
+function buyCoinsDemo() {
+  updateCoins(coins + 100);
+}
+
+function applyLang() {
+  const tr = t();
+  document.documentElement.lang = $('lang').value;
+  document.documentElement.dir = tr.dir;
+  $('name').placeholder = tr.namePh;
+  $('msg').placeholder = tr.msgPh;
+  $('btnFind').textContent = tr.find;
+  $('btnTopup').textContent = tr.topup;
+  $('status').textContent = tr.ready;
+  $('hLocal').textContent = tr.local;
+  $('hPartner').textContent = tr.partner;
+  $('btnMic').textContent = micEnabled ? tr.micOn : tr.micOff;
+  $('btnCam').textContent = camEnabled ? tr.camOn : tr.camOff;
+  $('btnSkip').textContent = tr.skip;
+  $('btnReport').textContent = tr.report;
+  $('hGifts').textContent = tr.gifts;
+  $('hChat').textContent = tr.chat;
+  $('btnSend').textContent = tr.send;
+}
+
+function status(text) {
+  $('status').textContent = text;
+}
+
+function add(text) {
+  const div = document.createElement('div');
+  div.className = 'msg-item';
+  div.textContent = text;
+  $('messages').appendChild(div);
+  $('messages').scrollTop = $('messages').scrollHeight;
+}
+
+async function media() {
+  if (!stream) {
+    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    $('local').srcObject = stream;
+  }
+}
+
+function toggleMic() {
+  if (!stream) return;
+  micEnabled = !micEnabled;
+  stream.getAudioTracks().forEach((track) => (track.enabled = micEnabled));
+  $('btnMic').textContent = micEnabled ? t().micOn : t().micOff;
+}
+
+function toggleCam() {
+  if (!stream) return;
+  camEnabled = !camEnabled;
+  stream.getVideoTracks().forEach((track) => (track.enabled = camEnabled));
+  $('btnCam').textContent = camEnabled ? t().camOn : t().camOff;
+}
+
+async function find() {
+  try {
+    await media();
+    socket.emit('find_match', {
+      name: $('name').value.trim() || 'Wizar user',
+      myGender: $('gender').value,
+      myRegion: $('region').value,
+      lang: $('lang').value,
+      filterGender: $('fg').value,
+      filterRegion: $('fr').value,
+      filterLang: $('flang').value
+    });
+    status(t().searching);
+  } catch (err) {
+    status('⚠️ Camera/Mic permission needed');
+  }
+}
+
+async function setup(initiator) {
+  await media();
+  pc = new RTCPeerConnection({
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' }
+      // أضف هنا خادم TURN في الإنتاج:
+      // { urls: 'turn:YOUR_TURN_SERVER:3478', username: '...', credential: '...' }
+    ]
+  });
+
+  stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+
+  pc.ontrack = (e) => {
+    $('remote').srcObject = e.streams[0];
+  };
+
+  pc.onicecandidate = (e) => {
+    if (e.candidate && partner) {
+      socket.emit('webrtc_signal', { to: partner, signal: { candidate: e.candidate } });
+    }
+  };
+
+  if (initiator) {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    socket.emit('webrtc_signal', { to: partner, signal: { offer } });
+  }
+}
+
+socket.on('match_found', async (d) => {
+  partner = d.partnerId;
+  status(t().found + d.partnerName);
+  await setup(d.initiator);
 });
 
-socket.on('searching',()=>status('⏳ كنستناو شخص...'));
+socket.on('searching', () => status(t().searching));
 
-socket.on('webrtc_signal',async d=>{
-if(!pc)return;
-if(d.signal.offer){
-await pc.setRemoteDescription(d.signal.offer);
-const answer=await pc.createAnswer();
-await pc.setLocalDescription(answer);
-socket.emit('webrtc_signal',{to:d.from,signal:{answer}});
-}
-if(d.signal.answer)
-await pc.setRemoteDescription(d.signal.answer);
-if(d.signal.candidate)
-await pc.addIceCandidate(d.signal.candidate);
+socket.on('webrtc_signal', async (d) => {
+  if (!pc) return;
+  if (d.signal.offer) {
+    await pc.setRemoteDescription(d.signal.offer);
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    socket.emit('webrtc_signal', { to: d.from, signal: { answer } });
+  }
+  if (d.signal.answer) {
+    await pc.setRemoteDescription(d.signal.answer);
+  }
+  if (d.signal.candidate) {
+    await pc.addIceCandidate(d.signal.candidate);
+  }
 });
 
-socket.on('chat_message',d=>add('👤 '+d.text));
-socket.on('receive_gift',d=>add('🎁 '+d.emoji+' '+d.name));
-socket.on('partner_left',()=>{
-cleanup();
-status('الشخص قطع الاتصال');
+socket.on('chat_message', (d) => add('👤 ' + d.text));
+socket.on('receive_gift', (d) => add('🎁 ' + d.emoji + ' ' + d.name));
+socket.on('partner_left', () => {
+  cleanup();
+  status(t().left);
 });
 
-function cleanup(){
-if(pc){pc.close();pc=null}
-partner=null;
-$('remote').srcObject=null;
+function cleanup() {
+  if (pc) {
+    pc.close();
+    pc = null;
+  }
+  partner = null;
+  $('remote').srcObject = null;
 }
 
-function skip(){
-socket.emit('leave_match');
-cleanup();
-$('messages').innerHTML='';
-find();
+function skip() {
+  socket.emit('leave_match');
+  cleanup();
+  $('messages').innerHTML = '';
+  find();
 }
 
-function send(){
-const t=$('msg').value.trim();
-if(t&&partner){
-socket.emit('chat_message',{text:t});
-add('🧑 '+t);
-$('msg').value='';
-}
-}
-
-function gift(emoji,name){
-if(partner)socket.emit('send_gift',{emoji,name});
+function send() {
+  const input = $('msg');
+  const text = input.value.trim();
+  if (text && partner) {
+    socket.emit('chat_message', { text });
+    add('🧑 ' + text);
+    input.value = '';
+  }
 }
 
-function report(){
-if(partner){
-socket.emit('report_partner',{reason:'user report'});
-cleanup();
-status('تم إرسال البلاغ');
-}
+function gift(emoji, name, cost) {
+  if (!partner) return;
+  if (coins < cost) {
+    status(t().noCoins);
+    return;
+  }
+  updateCoins(coins - cost);
+  socket.emit('send_gift', { emoji, name, cost });
+  add('🎁 ' + emoji + ' (' + name + ')');
 }
 
-socket.on('report_received',()=>status('تم تسجيل البلاغ'));
+function report() {
+  if (partner) {
+    socket.emit('report_partner', { reason: 'user report' });
+    cleanup();
+    status(t().reported);
+  }
+}
 
-$('msg').addEventListener('keydown',e=>{
-if(e.key==='Enter')send();
+socket.on('report_received', () => status(t().reported));
+
+$('msg').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') send();
 });
 
-window.addEventListener('beforeunload',()=>{
-socket.emit('leave_match');
-if(stream)stream.getTracks().forEach(t=>t.stop());
+window.addEventListener('beforeunload', () => {
+  socket.emit('leave_match');
+  if (stream) stream.getTracks().forEach((t) => t.stop());
 });
+
+updateCoins(coins);
+applyLang();
 </script>
 </body>
 </html>
-  
